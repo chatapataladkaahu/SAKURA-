@@ -244,3 +244,36 @@ function setTime(t) {
   hemi.intensity = lerp(.15, 1.1, wood); key.intensity = 2.2 * wood; rim.intensity = 1.6 * ss(7, 9, t);
   rockW.opacity = ss(0, .6, t) * (1 - wood) * .7; rockM.opacity = wood; ground.material.opacity = wood * .9;
   ring.material.opacity = ss(0, .8, t) * (1 - ss(4, 6, t)) * .6; r
+    ring.material.opacity = ss(0, .8, t) * (1 - ss(4, 6, t)) * .6; ring.scale.setScalar(1 + t * .08);
+  dust.material.opacity = ss(8, 10, t) * .5;
+  // falling petals
+  const pa = ss(10.4, 11.6, t);
+  PD.forEach((p, i) => { const age = ((t - 10.2) * p.sp + p.o) % 6, fall = Math.max(0, age);
+    const y = p.y - fall * 1.0, wx = Math.sin(t * .9 + p.ph) * p.sw + fall * .55, wz = Math.cos(t * .7 + p.ph) * p.sw * .6;
+    dummy.position.set(p.x + wx, Math.max(.05, y), p.z + wz); dummy.rotation.set(p.rx + t * 2.1 * p.sp, p.ry + t * 1.4, t * 1.7 + p.ph);
+    const vis = pa * (y > .05 ? 1 : 0) * (t > 10.2 ? 1 : 0); dummy.scale.setScalar(vis); dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix); });
+  petals.instanceMatrix.needsUpdate = true;
+  groundPetals.material.uniforms.uT.value = ss(10.8, 16, t) * .9;
+  bloom.strength = lerp(.85, .55, wood) + .1 * blo - (manual ? 0 : .15 * ss(12.6, 16, t));
+  composer.render();
+  const st = t < 4.6 ? 0 : t < 7.6 ? 1 : t < 10.6 ? 2 : 3;
+  document.querySelectorAll('#stages i').forEach((el, i) => el.className = i < st ? 'done' : i === st ? 'on' : '');
+}
+
+// ------------------------------------------------------------------ play --
+let t = 0, last = performance.now(), paused = false;
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { paused = !paused; e.preventDefault(); }
+  if (e.key === 'r' || e.key === 'R') { t = 0; manual = false; }
+});
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!paused) { t += dt; if (t > LOOP) { t = 0; manual = false; } }
+  setTime(Math.min(t, 16));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.seek = s => { t = s; };   // jump to a moment, e.g. seek(12)
+</script>
+</body>
+</html>
