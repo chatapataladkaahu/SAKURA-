@@ -256,7 +256,6 @@ function setTime(t) {
   groundPetals.material.uniforms.uT.value = ss(10.8, 16, t) * .9;
   bloom.strength = lerp(.85, .55, wood) + .1 * blo - (manual ? 0 : .15 * ss(12.6, 16, t));
   composer.render();
-  const st = t < 4.6 ? 0 : t < 7.6 ? 1 : t < 10.6 ? 2 : 3;
   document.querySelectorAll('#stages i').forEach((el, i) => el.className = i < st ? 'done' : i === st ? 'on' : '');
 }
 
